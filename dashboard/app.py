@@ -186,6 +186,7 @@ st.divider()
 
 
 
+
 # --------------------------------------------------
 # COUNTRY-WISE REVENUE
 # --------------------------------------------------
@@ -202,44 +203,41 @@ if selected_country == "All Countries":
         .reset_index()
     )
 
-    chart_title = "Top 10 Countries by Net Revenue"
+    fig_country = px.bar(
+        country_revenue,
+        x="TotalPrice",
+        y="Country",
+        orientation="h",
+        title="Top 10 Countries by Net Revenue",
+        text="TotalPrice",
+        labels={
+            "TotalPrice": "Net Revenue (£)",
+            "Country": "Country"
+        }
+    )
+
+    fig_country.update_traces(
+        texttemplate="£%{x:,.0f}",
+        textposition="outside"
+    )
+
+    fig_country.update_layout(
+        template="plotly_dark",
+        showlegend=False,
+        xaxis_title="Net Revenue (£)",
+        yaxis_title="Country"
+    )
+
+    st.plotly_chart(fig_country, use_container_width=True)
 
 else:
 
-    country_revenue = (
-        filtered_df.groupby("Country")["TotalPrice"]
-        .sum()
-        .reset_index()
+    country_net_revenue = filtered_df["TotalPrice"].sum()
+
+    st.metric(
+        label=f"Net Revenue – {selected_country}",
+        value=f"£{country_net_revenue:,.2f}"
     )
-
-    chart_title = f"Net Revenue - {selected_country}"
-
-fig_country = px.bar(
-    country_revenue,
-    x="TotalPrice",
-    y="Country",
-    orientation="h",
-    title=chart_title,
-    text="TotalPrice",
-    labels={
-        "TotalPrice": "Net Revenue (£)",
-        "Country": "Country"
-    }
-)
-
-fig_country.update_traces(
-    texttemplate="£%{x:,.0f}",
-    textposition="outside"
-)
-
-fig_country.update_layout(
-    template="plotly_dark",
-    showlegend=False,
-    xaxis_title="Net Revenue (£)",
-    yaxis_title="Country"
-)
-
-st.plotly_chart(fig_country, use_container_width=True)
 
 
 # --------------------------------------------------
@@ -362,6 +360,7 @@ st.plotly_chart(
     use_container_width=True
 )
 
+
 # --------------------------------------------------
 # SALES VS RETURNS ANALYSIS
 # --------------------------------------------------
@@ -374,13 +373,37 @@ transaction_summary = (
         Total_Amount=("TotalPrice", "sum"),
         Transaction_Count=("InvoiceNo", "count")
     )
+)
+
+# Ensure all transaction categories are displayed
+transaction_summary = (
+    transaction_summary
+    .reindex(["Sales", "Return", "Zero Value"], fill_value=0)
     .reset_index()
+)
+# Sales and Returns KPI Cards
+total_sales = transaction_summary.loc[
+    transaction_summary["RevenueType"] == "Sales", "Total_Amount"
+].sum()
+
+total_returns = transaction_summary.loc[
+    transaction_summary["RevenueType"] == "Return", "Total_Amount"
+].sum()
+
+col1, col2 = st.columns(2)
+
+col1.metric("💰 Total Sales", f"£{total_sales:,.2f}")
+col2.metric(
+    "↩️ Total Returns",
+    f"-£{abs(total_returns):,.2f}" if total_returns < 0
+    else f"£{total_returns:,.2f}"
 )
 
 fig_transactions = px.bar(
     transaction_summary,
-    x="RevenueType",
-    y="Total_Amount",
+    x="Total_Amount",
+    y="RevenueType",
+    orientation="h",
     color="RevenueType",
     title="Sales vs Returns by Revenue Type",
     text="Total_Amount",
@@ -396,15 +419,16 @@ fig_transactions = px.bar(
 )
 
 fig_transactions.update_traces(
-    texttemplate="£%{y:,.0f}",
+    texttemplate="£%{x:,.2f}",
     textposition="outside"
 )
 
 fig_transactions.update_layout(
     template="plotly_dark",
     showlegend=False,
-    yaxis_title="Amount (£)",
-    xaxis_title="Revenue Type"
+    xaxis_title="Amount (£)",
+    yaxis_title="Transaction Type",
+    bargap=0.55
 )
 
 st.plotly_chart(fig_transactions, use_container_width=True)
