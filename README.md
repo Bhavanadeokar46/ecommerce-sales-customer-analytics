@@ -6,6 +6,17 @@ An end-to-end data analytics project that explores e-commerce transactions, iden
 
 This project analyzes the Online Retail dataset to uncover meaningful business insights through data cleaning, exploratory data analysis, SQL queries, customer segmentation, and an interactive Streamlit dashboard.
 
+## Dashboard Preview
+
+### Dashboard Overview
+![Dashboard Overview](screenshots/dashboard_overview.png)
+
+### Country-wise Net Revenue
+![Country-wise Net Revenue](screenshots/country_revenue.png)
+
+### Sales vs Returns
+![Sales vs Returns](screenshots/sales_returns.png)
+
 ## Tech Stack
 
 - **Programming:** Python
@@ -48,6 +59,7 @@ Ecommerce_Sales_Analytics/
 │   └── processed/
 ├── sql_database/
 ├── visualizations/
+├── screenshots/
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -58,9 +70,9 @@ Ecommerce_Sales_Analytics/
 1. Clone this repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/Bhavanadeokar46/ecommerce-sales-customer-analytics.git
 ```
-
+s
 2. Navigate to the project folder:
 
 ```bash
